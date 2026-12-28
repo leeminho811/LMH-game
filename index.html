@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>나는 세이브 기능</title>
+<meta name="claude:search" content="용사는 혼자 걷고 플레이어는 저장 버튼만 누를 수 있는 한국어 퍼즐 플랫포머 게임. 죽으면 용사만 저장한 곳으로 돌아가고 세상은 그대로 남는 규칙으로 열 개의 레벨을 깬다. 파란 플로피디스크 모양 화면에 노란 하늘의 픽셀 아트. One-button save point puzzle game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="disk">
+  <section id="label">
+    <header>
+      <h1><span id="num">1</span> <span id="title">칼 하나, 몬스터 둘</span></h1>
+      <p id="deaths">죽음 0</p>
+    </header>
+    <div id="screen">
+      <canvas id="game" role="img" aria-label="게임 화면"></canvas>
+      <div id="panel" hidden>
+        <h2 id="panelTitle"></h2>
+        <p id="panelText"></p>
+        <button id="panelBtn" type="button"></button>
+      </div>
+      <div id="list" hidden>
+        <h2>스테이지</h2>
+        <div id="stages"></div>
+        <button id="closeList" type="button">닫기</button>
+      </div>
+    </div>
+    <p id="msg" aria-live="polite"></p>
+  </section>
+
+  <nav>
+    <button id="restart" type="button">다시</button>
+    <button id="speed" type="button" aria-pressed="false">2배속</button>
+    <button id="hint" type="button">힌트</button>
+    <button id="sound" type="button" aria-pressed="true">소리</button>
+    <button id="openList" type="button">목록</button>
+  </nav>
+
+  <div id="slot">
+    <button id="save" type="button">
+      <span id="saveWord">시작</span>
+      <span id="left"></span>
+      <i aria-hidden="true"></i>
+    </button>
+  </div>
+</main>
+<script src="core.js"></script>
+<script src="levels.js"></script>
+<script src="sprites.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+@font-face { font-family: Galmuri; src: url(fonts/Galmuri11.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Galmuri; src: url(fonts/Galmuri11-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+
+/* 화면 전체가 플로피디스크 한 장이에요. 낮이든 밤이든 같은 색을 써요. */
+:root {
+  color-scheme: light;
+  --disk: #2347d6;
+  --disk-dark: #1935a8;
+  --disk-light: #4b6bf0;
+  --paper: #ffffff;
+  --ink: #1c1440;
+  --red: #e5303f;
+  --metal: #c9cdd8;
+  --metal-dark: #8d93a6;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--disk);
+  color: var(--ink);
+  font: 16px/1.5 Galmuri, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  overflow-x: clip;
+  word-break: keep-all;
+}
+[hidden] { display: none !important; }
+
+#disk {
+  min-height: 100%;
+  min-height: 100dvh;
+  /* 화면 높이에 맞춰 폭을 줄여서 저장 버튼이 항상 보이게 해요. */
+  width: min(100%, 856px, max(340px, calc((100vh - 294px) * 1.6 + 56px)));
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#label {
+  background: var(--paper);
+  border-radius: 6px;
+  border-top: 14px solid var(--red);
+  padding: 10px 12px 12px;
+  box-shadow: 0 3px 0 var(--disk-dark);
+}
+#label header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+h1 { margin: 0; font-size: clamp(18px, 4.6vw, 26px); line-height: 1.2; }
+#num { color: var(--red); }
+#deaths { margin: 0; white-space: nowrap; }
+
+#screen { position: relative; aspect-ratio: 16 / 10; background: var(--ink); overflow: hidden; border-radius: 3px; }
+canvas { display: block; width: 100%; height: 100%; }
+#msg { margin: 10px 0 0; min-height: 3em; }
+
+#panel, #list {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 12px; text-align: center;
+  background: rgb(28 20 64 / .9); color: #fff;
+}
+#panel h2, #list h2 { margin: 0; font-size: clamp(19px, 5.4vw, 32px); line-height: 1.15; }
+#panel p { margin: 0; max-width: 34em; }
+#stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: min(100%, 380px); }
+
+button {
+  font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 4px; min-height: 44px;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible { outline: 3px solid #ffd45c; outline-offset: 2px; }
+#panel button, #list > button { background: #ffd45c; color: var(--ink); font-weight: 700; padding: 0 20px; }
+#stages button { background: #fff; color: var(--ink); font-weight: 700; }
+#stages .done { background: #7fe0b0; }
+#stages .now { box-shadow: 0 0 0 3px var(--red); }
+
+nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+nav button { background: var(--disk-dark); color: #fff; padding: 0 4px; }
+nav button:hover { background: var(--ink); }
+nav button[aria-pressed=true] { background: var(--disk-light); }
+#sound[aria-pressed=false] { text-decoration: line-through; }
+
+/* 금속 셔터 = 저장 버튼. 저장하면 옆으로 열렸다 닫혀요. */
+#slot {
+  flex: 1 0 104px;
+  max-height: 260px;
+  display: flex;
+  background: var(--ink);
+  border-radius: 6px 6px 0 0;
+  margin: auto 8% -16px;
+  overflow: hidden;
+}
+#save {
+  position: relative;
+  display: flex; align-items: center; justify-content: flex-start; gap: 14px;
+  width: 100%; padding: 0 34% 14px 6%;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(#e9ebf1, var(--metal) 30%, #b3b8c6);
+  box-shadow: inset 0 3px 0 #fff, inset 0 -6px 0 var(--metal-dark);
+  color: var(--ink);
+  transition: transform .12s ease-out;
+}
+#save i {
+  position: absolute; right: 9%; top: 16px; bottom: 26px; width: 19%;
+  background: var(--ink); border-radius: 4px; box-shadow: inset 0 0 0 3px var(--metal-dark);
+}
+#saveWord { font-size: clamp(28px, 8vw, 40px); font-weight: 700; line-height: 1; white-space: nowrap; }
+#left { display: flex; gap: 6px; }
+#left b { width: 18px; height: 18px; border-radius: 2px; background: var(--disk); box-shadow: inset 0 -7px 0 #fff, inset 0 0 0 2px var(--disk); }
+#left b.used { background: none; box-shadow: inset 0 0 0 2px var(--metal-dark); }
+#save.open { transform: translateX(26%); }
+#save.empty { color: #5d6377; }
+#save.nope { animation: nope .25s; }
+@keyframes nope { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+@media (min-width: 640px) {
+  #label { padding: 12px 18px 14px; }
+  #msg { min-height: 1.5em; }
+}
+/* 가로로 돌린 폰: 왼쪽에 게임, 오른쪽에 버튼 */
+@media (max-height: 500px) and (orientation: landscape) {
+  #disk {
+    width: 100%; padding: 10px; gap: 10px; display: grid; grid-template-rows: auto 1fr;
+    grid-template-columns: min(66vw, calc((100vh - 126px) * 1.6 + 28px)) minmax(0, 1fr);
+  }
+  #label { grid-row: 1 / 3; border-top-width: 8px; padding: 6px 14px; align-self: start; }
+  #label header { margin-bottom: 4px; }
+  h1 { font-size: 18px; }
+  #msg { margin-top: 6px; min-height: 3em; }
+  nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #slot { margin: 0 0 -10px; max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #save { transition: none; }
+  #save.nope { animation: none; }
+}
