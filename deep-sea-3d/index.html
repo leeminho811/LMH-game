@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>찌그러지는 심해 3D</title>
+<meta name="claude:search" content="잠수정 조종석에 앉아 심해로 내려가 보물과 생물을 찾는 한국어 3D 탐험 게임. 깊이 내려갈수록 수압 때문에 조종석 철판이 우그러져 창이 동전만 하게 줄어든다. 음파 탐지, 산소와 무게 관리, 업그레이드가 있다. First-person 3D deep sea submarine exploration game with a crushing cockpit.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="load">
+<canvas id="sea" role="img" aria-label="잠수정에서 본 바다"></canvas>
+
+<div id="top">
+  <div class="meter" id="air"><span>산소</span><b id="airNum">90</b><i><u id="airBar"></u></i></div>
+  <p id="depth"><b id="depthNum">0</b><span>m</span></p>
+  <div class="meter" id="load"><span>무게</span><b id="loadNum">0</b><span id="loadGold">0골드</span></div>
+</div>
+<div id="bottom">
+  <button id="ping" type="button">음파</button>
+  <p id="msg" aria-live="polite"></p>
+  <button id="back" type="button">뒤로</button>
+  <button id="drop" type="button">버리기</button>
+</div>
+
+<p id="pop" aria-hidden="true"></p>
+<i id="ring" aria-hidden="true"></i><i id="knob" aria-hidden="true"></i>
+
+<section id="title">
+  <h1>찌그러지는 심해</h1>
+  <p id="lead">깊이 내려갈수록 수압이 조종석을 우그러뜨려요.<br>보물을 싣고, 창이 닫히기 전에 물 위로 돌아오세요.</p>
+  <ul class="pc">
+    <li><b>마우스</b> 보는 방향</li>
+    <li><b>누르기, W</b> 앞으로</li>
+    <li><b>스페이스</b> 음파</li>
+    <li><b>X</b> 짐 버리기</li>
+  </ul>
+  <ul class="touch">
+    <li><b>누르기</b> 앞으로</li>
+    <li><b>누른 채 끌기</b> 방향 바꾸기</li>
+  </ul>
+  <button id="go" type="button" disabled>바다를 만드는 중</button>
+</section>
+
+<section id="dock" hidden>
+  <h2 id="dockTitle"></h2>
+  <p id="dockText"></p>
+  <p id="gold"></p>
+  <div id="shop"></div>
+  <div id="log"></div>
+  <div class="row">
+    <button id="dive" type="button">다시 잠수</button>
+    <button id="mute" type="button" aria-pressed="true">소리 켜짐</button>
+  </div>
+</section>
+
+<script src="lib/three.min.js"></script>
+<script src="config.js"></script>
+<script src="world.js"></script>
+<script src="water.js"></script>
+<script src="models.js"></script>
+<script src="hull.js"></script>
+<script src="sonar.js"></script>
+<script src="sound.js"></script>
+<script src="creatures.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
