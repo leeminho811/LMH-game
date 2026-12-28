@@ -1,0 +1,46 @@
+:root { color-scheme: dark; --night: #1b1f45; --cream: #fff3dc; --blood: #ef3340; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--night); color: var(--cream); font: 18px/1.45 Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+#room { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+body[data-mode=play] #room { cursor: crosshair; }
+
+#hud { position: fixed; top: 0; left: 0; right: 0; height: 52px; padding: 0 14px; display: flex; align-items: center; gap: 18px; pointer-events: none; background: var(--night); }
+body[data-mode=title] #hud { display: none; }
+#night { margin: 0; flex: none; font-variant-numeric: tabular-nums; }
+.bar { display: flex; align-items: center; gap: 8px; flex: 1; }
+.bar span, .bar b { flex: none; font-weight: 400; }
+.bar i { position: relative; flex: 1; height: 16px; border-radius: 8px; background: #383e74; overflow: hidden; }
+.bar u { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); }
+#bank { background: var(--blood); }
+#carry { background: #ff9aa0; }
+#wake { max-width: 300px; }
+#wakeText { width: 4.2em; text-align: right; }
+#wakeBar { background: #ffd34d; }
+#wake.up span { color: #ffd34d; }
+
+#card { position: fixed; inset: 0; margin: auto; width: min(430px, calc(100vw - 28px)); height: max-content; max-height: calc(100vh - 20px); overflow-y: auto; padding: 26px 24px 24px; text-align: center; background: var(--night); border-radius: 22px; }
+#card[hidden] { display: none; }
+h1 { margin: 0 0 6px; font-weight: 400; font-size: clamp(38px, 9vw, 58px); line-height: 1.05; }
+#card p { margin: 0; white-space: pre-line; }
+#how { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; text-align: left; justify-content: center; }
+#how b { font-weight: 400; color: #ffd34d; margin-right: 4px; }
+#how[hidden] { display: none; }
+button { margin-top: 20px; min-height: 58px; padding: 0 34px; border: 0; border-radius: 16px; background: var(--blood); color: #fff; font: 25px/1 Jua, sans-serif; cursor: pointer; touch-action: manipulation; }
+button:hover { background: #ff4a56; }
+button:focus-visible { outline: 3px solid #ffd34d; outline-offset: 3px; }
+
+@media (min-width: 900px) and (orientation: landscape) { #card { margin-right: 6vw; } }
+@media (orientation: portrait) { #card { margin-bottom: 16px; } }
+@media (max-width: 620px) {
+  body { font-size: 16px; }
+  #hud { gap: 10px; padding: 0 10px; }
+  .bar { gap: 5px; }
+  #wakeText { width: auto; }
+}
+@media (max-height: 460px) {
+  #card { padding: 14px 20px; }
+  h1 { font-size: 34px; }
+  #how { margin-top: 8px; gap: 2px; }
+  button { margin-top: 10px; min-height: 48px; }
+}

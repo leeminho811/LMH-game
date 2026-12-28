@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>나는 모기</title>
+<meta name="claude:search" content="모기가 되어 자는 사람 몰래 피를 빨고 손바닥을 피해 창문으로 도망치는 짧은 한국어 액션 게임. 빨리 날면 윙 소리가 커져서 사람이 깬다. Play as a mosquito, drink blood from a sleeping person and dodge the slaps.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="title">
+<canvas id="room" role="img" aria-label="위에서 본 침실. 사람이 침대에서 자고 있어요."></canvas>
+
+<div id="hud">
+  <p id="night"></p>
+  <div class="bar" id="blood"><span>피</span><i><u id="carry"></u><u id="bank"></u></i><b id="bloodNum"></b></div>
+  <div class="bar" id="wake"><span id="wakeText">쿨쿨</span><i><u id="wakeBar"></u></i></div>
+</div>
+
+<section id="card">
+  <h1 id="cardTitle">나는 모기</h1>
+  <p id="cardText">자는 사람 몰래 피를 빨아 창문으로 돌아오세요.</p>
+  <ul id="how">
+    <li><b>천천히 날기</b> 빠르면 윙 소리에 깨요</li>
+    <li><b>살 위에서 멈추기</b> 저절로 피를 빨아요</li>
+    <li><b>그림자가 보이면 도망</b> 손바닥이 와요</li>
+  </ul>
+  <button id="go" type="button">물러 가기</button>
+</section>
+
+<script src="sound.js"></script>
+<script src="body.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
