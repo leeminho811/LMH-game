@@ -42,13 +42,13 @@ const Game = (() => {
   const near = { d: 0, kind: '', i: -1, cloth: false, tag: '' };
   function dist(p, skip) {
     let d = Sleeper.dist(p, skip), kind = 'body';
-    const i = Sleeper.hit.i, cloth = Sleeper.hit.cloth, q = Sleeper.quiltAt(p.x, p.z);
+    const i = Sleeper.hit.i, cloth = Sleeper.hit.cloth, q = Bedding.quiltAt(p.x, p.z);
     if (q > -90 && p.y - q > -1.4) { const k = (p.y - q) * 0.82; if (k < d) { d = k; kind = 'quilt'; } }
     const r = Room.dist(p); if (r < d) { d = r; kind = 'room'; }
     near.d = d; near.kind = kind; near.i = i; near.cloth = cloth; near.tag = kind === 'room' ? Room.hit.tag : '';
     return d;
   }
-  const q1 = V();
+  const q1 = V(), q1b = V();
   function normal(p, out, skip) {
     const e = 0.03, g = (x, y, z) => dist(q1.set(p.x + x, p.y + y, p.z + z), skip);
     out.set(g(e, 0, 0) - g(-e, 0, 0), g(0, e, 0) - g(0, -e, 0), g(0, 0, e) - g(0, 0, -e));
@@ -116,7 +116,7 @@ const Game = (() => {
   }
   function say(text, color, size = 42) { // 자는 사람의 말. 앞의 말은 지워요.
     for (const q of pops) if (q.talk) q.age = 9;
-    pop(Sleeper.head(V()), text, color, size, 2.1); pops[pops.length - 1].talk = 1;
+    pop(Sleeper.head(V()), text, color, size, awake > 0 ? 3.2 : 2.1); pops[pops.length - 1].talk = 1;
   }
   let tipT = 0;
   function tip(id, text) { if (id && tips[id]) return; if (id) tips[id] = 1; $('tip').textContent = text; $('tip').className = 'on'; tipT = 3; }
@@ -151,18 +151,23 @@ const Game = (() => {
   let hoopAt = 0;
   function hoop(p, n, r0, r1, life, color, power = 0.8) { const h = hoops[hoopAt++ % hoops.length]; Object.assign(h, { age: 0, life, r0, r1, power, n: n ? n.clone() : null }); h.o.position.copy(p); h.o.material.color.set(color); h.o.visible = true; }
   // 손이 떨어질 자리: 빨간 동그라미와 어두운 그림자
-  const aims = [0, 1].map(() => { const g = new THREE.Group(), disc = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: '#12061c', transparent: true, depthWrite: false, depthTest: false })), rim = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 56), new THREE.MeshBasicMaterial({ color: '#ff4a55', transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); g.add(disc, rim); disc.renderOrder = 4; rim.renderOrder = 5; g.visible = false; scene.add(g); return { g, disc, rim }; });
-  const splat = new THREE.Mesh((() => { const s = new THREE.Shape(); for (let i = 0; i <= 26; i++) { const a = (i / 26) * 6.283, r = i % 2 ? 0.55 : 1 + ((i * 7) % 5) * 0.14; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(r, 0); } return new THREE.ShapeGeometry(s); })(), new THREE.MeshStandardMaterial({ color: '#c3132a', roughness: 0.2, polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide }));
+  const aims = [0, 1].map(() => { const g = new THREE.Group(), disc = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: '#12061c', transparent: true, depthWrite: false, depthTest: false })), rim = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 64), new THREE.MeshBasicMaterial({ color: '#ff4a55', transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); g.add(disc, rim); disc.renderOrder = 4; rim.renderOrder = 5; g.visible = false; scene.add(g); return { g, disc, rim }; });
+  const splat = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshStandardMaterial({ roughness: 0.16, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, side: THREE.DoubleSide, map: (() => { // 핏자국: 가운데 얼룩, 뻗은 줄기, 튄 방울
+    const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), R = Tex.seed(41); g.translate(256, 256);
+    const blot = (x, y, r, k) => { g.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * 6.283, q = r * (1 + k * (0.5 * Math.sin(a * 3 + x) + 0.35 * Math.sin(a * 7 + y) + 0.2 * Math.sin(a * 13 + r))); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
+    for (const [col, off] of [['#7d0713', 0], ['#a80c1c', -5]]) { const R2 = Tex.seed(43); g.fillStyle = col; blot(off, off, 92 + off, 0.12); for (let i = 0; i < 30; i++) { const a = R2() * 6.283, L = 80 + R2() * R2() * 150, w = 3 + R2() * 9; g.beginPath(); g.moveTo(Math.cos(a - 0.09) * 76, Math.sin(a - 0.09) * 76); g.quadraticCurveTo(Math.cos(a) * L * 0.7, Math.sin(a) * L * 0.7, Math.cos(a) * L, Math.sin(a) * L); g.quadraticCurveTo(Math.cos(a) * L * 0.7, Math.sin(a) * L * 0.7, Math.cos(a + 0.09) * 76, Math.sin(a + 0.09) * 76); g.fill(); blot(Math.cos(a) * L + off * 0.3, Math.sin(a) * L + off * 0.3, w + off * 0.3, 0.1); } for (let i = 0; i < 46; i++) { const a = R2() * 6.283, L = 110 + R2() * 130; blot(Math.cos(a) * L, Math.sin(a) * L, 1.5 + R2() * 4, 0.1); } }
+    void R; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })() }));
   const splatN = V(0, 1, 0); splat.visible = false; scene.add(splat);
 
   // ---------- 시작 ----------
   function begin(n) {
     night = n;
-    if (n === 1) { total = 0; bites = []; dodges = 0; for (const s of Sleeper.spots) s.w = 0; }
+    if (n === 1) { total = 0; bites = []; dodges = 0; Sleeper.clearSpots(); }
     bank = 0; sleepy = 0; awake = 0; clock = 0; itch = 0; rollIn = rand(10, 14); rolling = 0; snoreIn = 0.8; swatIn = 0; huntIn = 0; lostFor = 0; slow = 0; endIn = 0; soon = false; shoe = null; attacks = []; mumble = 0; scene2 = 0;
     itchAt = rand(...RULE.itch(night));
     Room.shoe.visible = false; splat.visible = false; Room.light(false);
-    Sleeper.reset((n - 1) % 4);
+    Sleeper.reset((n - 1) % 4); Bedding.reset();
     Object.assign(m, { yaw: 0, pitch: -0.12, belly: 0, on: null, hop: 0, noise: 0, got: 0, alive: true, turn: 0 });
     m.p.set(Room.WIN.x, 7, 19); m.v.set(0, 0, -5);
     eye.p.set(Room.WIN.x, 8, 21.5); eye.at.set(0, 3, 0); stick.x = stick.y = 0;
@@ -205,7 +210,8 @@ const Game = (() => {
     if (d < R) {
       const kind = near.kind, i = near.i, cloth = near.cloth, tag = near.tag;
       normal(m.p, nn);
-      if (!boost && m.hop <= 0 && mode === 'play' && !(awake > 0 && kind === 'body') && !attacks.length && !Sleeper.moving) land(d, kind, i, cloth, tag);
+      const roomy = dist(tmp.copy(m.p).addScaledVector(nn, 1.1)) > 0.75; // 몸과 침대 사이 좁은 틈에는 안 앉아요
+      if (roomy && !boost && m.hop <= 0 && mode === 'play' && !(awake > 0 && kind === 'body') && !attacks.length && !Sleeper.moving) land(d, kind, i, cloth, tag);
       else { m.p.addScaledVector(nn, Math.min(R - d, 0.6)); const into = m.v.dot(nn); if (into < 0) m.v.addScaledVector(nn, -into * 1.25); }
     }
     // 창문에 피 내려놓기
@@ -215,9 +221,11 @@ const Game = (() => {
     }
   }
   function land(d, kind, i, cloth, tag) {
-    m.p.addScaledVector(nn, -d); // 겉면에 딱
+    const pin = kind === 'body' ? Sleeper.touch(m.p) : null; // 눈에 보이는 살 위의 한 점
+    if (kind === 'body' && !pin) { m.p.addScaledVector(nn, 0.1); m.v.set(0, 0, 0); return; }
+    if (pin) { Sleeper.where(pin, m.p, nn); cloth = pin.cloth; } else m.p.addScaledVector(nn, -d); // 겉면에 딱
     const skin = kind === 'body' && !cloth, part = skin ? Sleeper.kind(i) : '';
-    m.on = { skin, hide: tag === 'hide', bone: kind === 'body' ? i : -1, name: Sleeper.NAME[part] || '', rate: Sleeper.RATE[part] || 1, pin: kind === 'body' ? Sleeper.pin(m.p, nn, i) : null, dry: false };
+    m.on = { skin, hide: tag === 'hide', soft: kind === 'quilt' || tag === 'pillow', bone: kind === 'body' ? i : -1, name: Sleeper.NAME[part] || '', rate: Sleeper.RATE[part] || 1, pin, dry: false };
     m.n.copy(nn); m.v.set(0, 0, 0); m.got = 0;
     m.yaw = Math.atan2(dir.x, -dir.z);
     if (skin) {
@@ -230,10 +238,10 @@ const Game = (() => {
   function perchView() {
     m.on.who = nearest(m.n); const from0 = m.on.pin ? Sleeper.bone((m.on.who.startsWith('hand') ? 'arm' : 'thigh') + m.on.who.slice(-1), V()) : Sleeper.head(V()), root = from0.sub(m.p).normalize(), fwd = facing(m.yaw, 0, V()), a = V().crossVectors(m.n, Math.abs(m.n.y) > 0.9 ? V(1, 0, 0) : UP).normalize(), b = V().crossVectors(m.n, a), from = m.p.clone().addScaledVector(m.n, 0.55);
     let best = -9;
-    for (let i = 0; i < 12; i++) {
-      const w = (i / 12) * 6.283, c = a.clone().multiplyScalar(Math.cos(w)).addScaledVector(b, Math.sin(w)), q = m.p.clone().addScaledVector(c, 2.3).addScaledVector(m.n, 1.15);
-      const s = free(from, q) * 2.4 + free(from, m.p.clone().addScaledVector(c, 3.9).addScaledVector(m.n, 1.9)) - c.dot(fwd) * 0.5 - c.dot(root) * 1.3 + clamp(c.y, -1, 0.3) * 0.9;
-      if (s > best) { best = s; eye.off.copy(c).multiplyScalar(2.3).addScaledVector(m.n, 1.15); }
+    for (const [out, up, cost] of [[2.3, 1.15, 0], [1.85, 1.8, 0.35], [1.2, 2.3, 0.9]]) for (let i = 0; i < 12; i++) { // 막힌 데가 없는 방향과 높이를 골라요
+      const w = (i / 12) * 6.283, c = a.clone().multiplyScalar(Math.cos(w)).addScaledVector(b, Math.sin(w)), off = c.clone().multiplyScalar(out).addScaledVector(m.n, up);
+      const s = free(from, q1b.copy(m.p).add(off), 0.24) * 3.4 + free(from, q1b.copy(m.p).addScaledVector(off, 1.62), 0.24) * 2.6 - cost - c.dot(fwd) * 0.5 - c.dot(root) * 1.2 + clamp(c.y, -1, 0.3) * 0.9;
+      if (s > best) { best = s; eye.off.copy(off); }
     }
   }
   function takeOff() {
@@ -248,7 +256,7 @@ const Game = (() => {
   let gulp = 0;
   function sit(dt) {
     const o = m.on;
-    if (o.pin) Sleeper.where(o.pin, m.p, m.n); else if (o.quilt) m.p.y = o.quilt;
+    if (o.pin) Sleeper.where(o.pin, m.p, m.n);
     m.noise = 0;
     if (stick.boost) { takeOff(); return; }
     if (!o.skin || o.dry || awake > 0) return;
@@ -280,7 +288,7 @@ const Game = (() => {
     const n = m.on ? m.n.clone() : m.p.clone().sub(Sleeper.bone('chest', V())).normalize().add(V(0, 0.4, 0)).normalize();
     strike((m.on && m.on.who) || nearest(n), warn, n); Sound.rustle(); Sound.danger();
   }
-  const HAND = (id) => { const s = id.slice(-1); return id.startsWith('hand') ? ['arm' + s, 'fore' + s, 'hand' + s, 'fing' + s] : ['shin' + s, 'foot' + s]; };
+  const HAND = (id) => { const s = id.slice(-1); return id.startsWith('hand') ? ['arm' + s, 'fore' + s, 'hand' + s] : ['shin' + s, 'foot' + s]; };
   function fight(dt) {
     for (const a of attacks) {
       const o = Sleeper.over[a.id]; a.t += dt;
@@ -295,7 +303,7 @@ const Game = (() => {
         if (k < 1) continue;
         o.h = 0; a.phase = 2; a.t = 0; shake = 1; Sound.slap(); hoop(a.p, a.n, 0.6, 3.6, 0.4, '#ffe9c8', 0.7); burst(a.p, 12, '#fff3dc', 5, 0.07, a.n);
         const skip = HAND(a.id), sd = Sleeper.dist(a.p, skip), hitI = Sleeper.hit.i, bare = !Sleeper.hit.cloth && sd < 0.6;
-        if (bare) { const q = a.p.clone().addScaledVector(a.n, -Math.max(sd, 0)); Sleeper.spot(Sleeper.pin(q, a.n, hitI), -0.95); }
+        const mark = bare && Sleeper.touch(a.p, 1); if (mark && !mark.cloth) Sleeper.spot(mark, -0.8);
         const r = tmp.copy(m.p).sub(a.p), up = r.dot(a.n), side = r.addScaledVector(a.n, -up).length();
         if (m.alive && side < RULE.palm && up < 1.05 && up > -1) { die(a.p, a.n); return; }
         if (a.close > 0 && !a.pair) { dodges++; slow = 0.3; m.belly = Math.min(100, m.belly + 6); const face = bare && hitI === Sleeper.at.head; pop(a.p, face ? '자기 얼굴을!' : '아슬아슬!', '#ffd34d', 46, 1); Sound.close(); if (face) Sleeper.face.peek = 0.5; }
@@ -308,7 +316,7 @@ const Game = (() => {
   function die(p, n) {
     m.alive = false; m.on = null; mode = 'dead'; endIn = 1.7; slow = 0;
     burst(m.p, 34, '#e0142c', 6 + m.belly * 0.03, 0.1, n);
-    splatN.copy(n); splat.position.copy(p).addScaledVector(n, 0.36); splat.quaternion.setFromUnitVectors(Z, n); splat.scale.setScalar(0.28 + m.belly * 0.006);
+    splatN.copy(n); splat.position.copy(p).addScaledVector(n, 0.06); splat.quaternion.setFromUnitVectors(Z, n); splat.scale.setScalar(0.42 + m.belly * 0.005);
     pop(p, '찰싹!', '#ff5a64', 76, 1.2); Sound.squash();
   }
 
@@ -327,13 +335,13 @@ const Game = (() => {
     if (close > 0.62 && m.noise > 0.45 && swatIn < 0 && !attacks.length && !m.on) { swatIn = 2.8; swat(RULE.warn(night) + 0.1); }
     if (sleepy > 0.99) {
       awake = RULE.awake; huntIn = 0.9; scene2 = 1.25; lostFor = 0; Room.light(true); Sound.lamp(); say('모기다!!', '#ff5a64', 64); tip(null, '까만 물건 위에 앉아서 숨어요!');
-      for (const n in Sleeper.over) delete Sleeper.over[n]; attacks = []; Sleeper.sitUp(); if (m.on && m.on.pin) takeOff();
+      for (const n in Sleeper.over) delete Sleeper.over[n]; attacks = []; Sleeper.sitUp(); if (m.on && (m.on.pin || m.on.soft)) takeOff();
       m.yaw = Math.atan2(h.x - m.p.x, m.p.z - h.z); m.v.multiplyScalar(0.2);
       return;
     }
     if (rolling > 0) { // 뒤척이기
       rolling -= dt;
-      if (rolling <= 0) { if (m.on && m.on.pin) { pop(m.p, '으악', '#fff3dc', 32); takeOff(); sleepy = Math.min(1, sleepy + 0.08); } Sleeper.roll(); Sound.rustle(); rollIn = rand(11, 17); }
+      if (rolling <= 0) { if (m.on && (m.on.pin || m.on.soft)) { pop(m.p, '으악', '#fff3dc', 32); takeOff(); sleepy = Math.min(1, sleepy + 0.08); } Sleeper.roll(); Sound.rustle(); rollIn = rand(11, 17); }
     } else if (!Sleeper.moving && !attacks.length && (rollIn -= dt) < 0) { rolling = 1.1; mumble = 1.1; Sound.mumble(); say('으음…'); }
   }
   function snore(dt) { if (rolling > 0) return; snoreIn -= dt; if (snoreIn < 0) { snoreIn = 3.93; if (mode === 'play') { Sound.snore(); say('쿨', '#b9c3ff', 32); } } }
@@ -383,12 +391,12 @@ const Game = (() => {
     let dt = real; if (slow > 0) { slow -= real; dt = real * 0.25; }
     t += dt; shake = Math.max(0, shake - real * 3.6);
     steer(real);
-    Room.update(dt, night >= RULE.fanFrom && mode !== 'title');
+    Room.update(dt, night >= RULE.fanFrom && mode !== 'title', m.p);
     const f = Sleeper.face; f.mood = sleepy; f.open += ((awake > 0 ? 1 : 0) - f.open) * Math.min(1, dt * 11); f.peek = Math.max(0, lerp(f.peek, sleepy > 0.75 ? 0.32 : 0, Math.min(1, dt * 3)));
     f.jaw = awake > 0 ? 0.25 + Math.abs(Math.sin(t * 9)) * 0.3 * (awake > RULE.awake - 1.2 ? 1 : 0.2) : mumble > 0 ? 0.2 + Math.abs(Math.sin(t * 15)) * 0.4 : 0.12 + f.breath * 0.5;
     Sleeper.look.copy(lostFor > 0.4 ? tmp.set(Math.sin(t * 2.4) * 12, 6, 12) : m.p);
     if (mode === 'play' || mode === 'dead') { fight(dt); throwShoe(dt); }
-    Sleeper.update(dt);
+    Sleeper.update(dt); Bedding.update();
     if (mode === 'title') { Sound.fly(0, 0, 0, false); Sleeper.where(m.on.pin, m.p, m.n); }
     if (mode === 'dead') { Sound.fly(0, 0, 0, false); if ((endIn -= real) < 0) finish('찰싹!', '맞아서 납작해졌어요.'); }
     if (mode === 'clear') { fly(dt); Sound.fly(0.4, 0, 0, true); if ((endIn -= real) < 0) { mode = 'over'; total += bank; next = night + 1; Sound.fly(0, 0, 0, false); card(`${night}일째 밤 성공`, `피 ${Math.round(bank)}을 가져왔어요.\n${next}일째 밤에는 ${RULE.quota(next)}이 필요해요.${next === RULE.fanFrom ? ' 사람이 선풍기를 틀었어요.' : ''}`, '다음 밤'); } }
@@ -412,11 +420,12 @@ const Game = (() => {
   function draw(dt) {
     if (mode === 'load') return;
     // 모기 놓기
-    const g = Bug.group; g.visible = m.alive && mode !== 'over' || mode === 'title';
-    if (m.on) { look.copy(eye.off).negate(); look.addScaledVector(m.n, -look.dot(m.n)).normalize().applyAxisAngle(m.n, mode === 'title' ? 0 : 0.95); bx.crossVectors(m.n, look); mm.makeBasis(bx, m.n, look); qq.setFromRotationMatrix(mm); g.position.copy(m.p); }
+    const g = Bug.group; g.visible = (m.alive && mode !== 'over') || mode === 'title' || !m.alive; g.scale.y = m.alive ? 1 : 0.16; // 맞으면 납작
+    if (!m.alive) { g.position.copy(splat.position); g.quaternion.setFromUnitVectors(UP, splatN); }
+    else if (m.on) { look.copy(eye.off).negate(); look.addScaledVector(m.n, -look.dot(m.n)).normalize().applyAxisAngle(m.n, mode === 'title' ? 0 : 0.95); bx.crossVectors(m.n, look); mm.makeBasis(bx, m.n, look); qq.setFromRotationMatrix(mm); g.position.copy(m.p); }
     else { facing(m.yaw, m.pitch * 0.7, look); if (m.hop > 0) look.copy(m.v).normalize(); bx.crossVectors(UP, look).normalize(); const up = V().crossVectors(look, bx).addScaledVector(bx, -stick.x * 0.5).normalize(); bx.crossVectors(up, look).normalize(); mm.makeBasis(bx, up, look); qq.setFromRotationMatrix(mm); g.position.copy(m.p); }
-    g.quaternion.slerp(qq, 1 - Math.exp(-dt * 14));
-    Bug.update(dt, { full: m.belly / 100, sit: !!m.on, drink: !!(m.on && m.on.skin && !m.on.dry && m.belly < 100 && mode === 'play'), speed: clamp(m.v.length() / RULE.fast, 0, 1), scare: attacks.some((a) => a.phase < 2) || awake > 0 });
+    if (m.alive) g.quaternion.slerp(qq, 1 - Math.exp(-dt * 14));
+    Bug.update(dt, { full: m.alive ? m.belly / 100 : 0.1, sit: !!m.on || !m.alive, drink: !!(m.on && m.on.skin && !m.on.dry && m.belly < 100 && mode === 'play'), speed: clamp(m.v.length() / RULE.fast, 0, 1), scare: attacks.some((a) => a.phase < 2) || awake > 0 });
 
     // 카메라
     let fov = 62, rate = 7;
@@ -427,9 +436,9 @@ const Game = (() => {
     else if (scene2 > 0) { Sleeper.head(at); at.y -= 0.8; look.copy(m.p).sub(at).normalize(); want.copy(m.p).addScaledVector(look, 1.9); want.y += 0.9; want.x = clamp(want.x, -14.5, 14.5); want.z = clamp(want.z, -10.5, 19); want.y = clamp(want.y, 1.5, 15); fov = 66; rate = 9; }
     else if (m.on) {
       const danger = attacks.length ? 1 : 0; // 손이 오면 뒤로 물러나 전체를 보여줘요
-      want.copy(m.p).addScaledVector(eye.off, 1 + danger * 0.62); at.copy(m.p).addScaledVector(m.n, 0.35 + danger * 1.75); at.addScaledVector(eye.off, -0.25); fov = 58 + danger * 16; rate = 6.5;
+      want.copy(m.p).addScaledVector(eye.off, 1 + danger * 0.62); at.copy(m.p).addScaledVector(m.n, 0.35 + danger * Math.min(1.75, eye.p.distanceTo(m.p) * 0.42)); // 모기도 꼭 화면 안에 at.addScaledVector(eye.off, -0.25); fov = 58 + danger * 16; rate = 6.5;
     } else { facing(m.yaw, m.pitch * 0.75, look); want.copy(m.p).addScaledVector(look, -2.5); want.y += 0.8; at.copy(m.p).addScaledVector(look, 3.2); at.y += 0.25; fov = 64 + clamp(m.v.length() / RULE.fast, 0, 1) * 14; rate = 11; }
-    if (mode === 'play' || mode === 'dead' || (mode === 'over' && !m.alive)) { const from = m.alive ? tmp.copy(m.p).addScaledVector(m.on ? m.n : UP, 0.35).clone() : splat.position.clone().addScaledVector(splatN, 0.5), k = free(from, want, 0.28); if (k < 1) want.lerpVectors(from, want, Math.max(k, 0.16)); }
+    if (mode === 'play' || mode === 'dead' || (mode === 'over' && !m.alive)) { const from = m.alive ? tmp.copy(m.p).addScaledVector(m.on ? m.n : UP, 0.35).clone() : splat.position.clone().addScaledVector(splatN, 0.5), k = free(from, want, 0.24); if (k < 1) want.lerpVectors(from, want, Math.max(k, m.on ? 0.42 : 0.16)); }
     const f = 1 - Math.exp(-dt * rate); eye.p.lerp(want, f); eye.at.lerp(at, 1 - Math.exp(-dt * rate * 1.5)); eye.fov += (fov * (W < H ? 1.16 : 1) - eye.fov) * (1 - Math.exp(-dt * 6));
     cam.position.copy(eye.p); const j = calm ? 0 : shake * shake * 0.3; cam.position.add(tmp.set(rand(-j, j), rand(-j, j), rand(-j, j)));
     cam.fov = eye.fov; cam.aspect = W / H;
@@ -447,7 +456,7 @@ const Game = (() => {
     ringIn -= dt; if (mode === 'play' && !m.on && m.noise > 0.42 && ringIn < 0) { ringIn = 0.2; hoop(m.p, null, 0.3, 0.7 + m.noise * 1.2, 0.45, '#ffd34d', (m.noise - 0.3) * 0.4); }
     splat.visible = !m.alive && (mode === 'dead' || mode === 'over');
     drawBits(dt); drawPops(dt); hud(dt);
-    renderer.render(scene, cam);
+    Room.lod(cam); renderer.render(scene, cam);
   }
 
   const last = {}, put = (id, v) => { if (last[id] !== v) $(id).textContent = last[id] = v; };
@@ -483,12 +492,13 @@ const Game = (() => {
   // ---------- 불러오기 ----------
   // 사람과 방을 하나씩 빚어요. 한 개 만들 때마다 화면에 숨 쉴 틈을 줘요.
   resize();
-  const jobs = [...Sleeper.JOBS, ...Room.JOBS]; let done = 0;
+  const jobs = [...Sleeper.JOBS, ...Bedding.JOBS, ...Room.JOBS]; let done = 0;
   function build() {
     if (done < jobs.length) { jobs[done++](); $('cardText').textContent = `방을 꾸미고 있어요 ${Math.round((done / (jobs.length + 1)) * 100)}%`; setTimeout(build, 0); return; }
-    Sleeper.build(); scene.add(Sleeper.group, Room.group, Bug.group); Room.light(false);
-    const nose = V(0, Flesh.HC[1] + 1.95, Flesh.HC[2] + 0.12), n = V(0, 0.93, -0.36), head = Sleeper.at.head, M = Sleeper.M[head]; // 제목에서는 코 위에 앉아 있어요
-    m.on = { pin: Sleeper.pin(nose.applyMatrix4(M), n.transformDirection(M), head), skin: true }; eye.off.set(-2, 0.4, -1.4);
+    if (Flesh.pending) { setTimeout(build, 30); return; } // 살결 그림이 다 펼쳐질 때까지
+    Sleeper.build(); Bedding.reset(); scene.add(Sleeper.group, Bedding.group, Room.group, Bug.group); Room.bake(renderer, scene, [Sleeper.group, Bedding.group, Bug.group]);
+    const head = Sleeper.M[Sleeper.at.head]; // 제목에서는 코 위에 앉아 있어요
+    m.on = { pin: Sleeper.touch(V(0, 1.75, -5.72).applyMatrix4(head), 2), skin: true }; eye.off.set(-2, 0.4, -1.4);
     mode = 'title'; document.body.dataset.mode = 'title'; card('나는 모기', '거인이 잠든 사이에 피를 빨아 창문으로 돌아오세요.', '물러 가기', true); document.body.dataset.mode = 'title';
     requestAnimationFrame(frame);
   }
@@ -497,8 +507,8 @@ const Game = (() => {
     const raw = (now - prev) / 1000 || 0.016, dt = Math.min(0.045, raw); prev = now;
     if (!Game.hold) {
       update(dt); draw(dt);
-      if (raw < 0.25) { frames++; spent += raw; } // 느린 기기에서는 선명도를 낮춰요
-      if (frames >= 60) { if (spent / frames > 1 / 38 && quality > 0.45) { quality *= 0.82; if (quality < 0.7 && Room.key.shadow.mapSize.x > 1024) { Room.key.shadow.mapSize.set(1024, 1024); Room.key.shadow.map?.dispose(); Room.key.shadow.map = null; } resize(); } frames = spent = 0; }
+      if (raw < 1.5) { frames++; spent += raw; } // 느린 기기에서는 선명도를 낮춰요. 아주 느리면 더 빨리 낮춰요
+      if (frames >= 60 || spent > 2.4) { if (spent / frames > 1 / 38 && quality > 0.45) { quality = Math.max(0.42, quality * (spent / frames > 1 / 18 ? 0.62 : 0.82)); if (quality < 0.7 && Room.key.shadow.mapSize.x > 1024) { Room.key.shadow.mapSize.set(1024, 1024); Room.key.shadow.map?.dispose(); Room.key.shadow.map = null; } resize(); } frames = spent = 0; }
     }
     requestAnimationFrame(frame);
   }

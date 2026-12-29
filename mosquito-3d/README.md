@@ -22,11 +22,25 @@
 | 파일 | 내용 |
 |---|---|
 | `game.js` | 규칙, 조종, 카메라. **난이도 숫자는 맨 위 `RULE`에 모여 있어요.** |
-| `flesh.js` | 사람의 살, 옷, 머리카락 모양. 숫자를 바꾸면 생김새가 바뀌어요 |
-| `sleeper.js` | 뼈대, 자세, 얼굴, 이불 |
-| `room.js` | 침실과 물건, 빛 |
+| `sleeper.js` | 사람: 자세, 표정, 살결, 옷, 털 |
+| `bedding.js` | 이불, 베개, 요 |
+| `room.js` | 침실과 물건, 고양이, 빛 |
 | `bug.js` | 모기 |
 | `sound.js` | 소리. 파일 없이 만들어요 |
+| `tex.js` | 가까이서 보이는 결: 모공, 뜨개 결, 천, 나뭇결, 털 |
+| `flesh.js`, `mold.js` | 사람 자료를 푸는 코드, 물건을 빚는 코드 |
+| `person.js` | 사람 모양 자료 (`tools/make_person.py`가 만들어요) |
+| `bed.js` | 미리 계산한 이불과 베개 모양 (`tools/bake.js`가 만들어요) |
 | `lib/` | [three.js](https://threejs.org) (MIT, `lib/three.LICENSE.txt`) |
 
-그림이나 3D 모델 파일은 없어요. 모두 코드로 빚어요.
+## 자료를 다시 만들 때
+
+게임만 할 때는 필요 없어요.
+
+- 자는 자세(`sleeper.js`의 `POSES`)를 바꾸면 `node tools/bake.js`를 돌려요. Playwright가 있어야 해요. 이불이 몸 위로 떨어지는 것을 다시 계산해요.
+- 사람 생김새를 바꾸려면 npm 꾸러미 `ara3d-data` 1.4.0을 받아 푼 다음 `tools` 폴더에서 `ASSETS=받은곳/assets python3 make_person.py ../person.js`를 돌려요.
+
+## 출처
+
+사람의 몸, 옷, 살결 그림은 [MakeHuman](http://www.makehumancommunity.org) 자료(CC0)를 고쳐서 썼어요. `lib/makehuman.LICENSE.txt`에 자세히 있어요.
+나머지 물건과 그림은 모두 코드로 만들어요.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>나는 모기 3D</title>
-<meta name="claude:search" content="모기가 되어 거인처럼 큰 자는 사람 몰래 피를 빨고, 하늘에서 내려오는 손바닥을 피해 창문으로 도망치는 한국어 3D 액션 게임. 찰흙 애니메이션 같은 달밤의 침실이 배경이다. Third-person 3D mosquito game: drink blood from a giant sleeping person and dodge the slaps.">
+<meta name="claude:search" content="모기가 되어 거인처럼 큰 자는 사람 몰래 피를 빨고, 하늘에서 내려오는 손바닥을 피해 창문으로 도망치는 한국어 3D 액션 게임. 달빛이 드는 밤의 침실이 배경이다. Third-person 3D mosquito game: drink blood from a giant sleeping person and dodge the slaps.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
@@ -11,7 +11,7 @@
 </head>
 <body data-mode="load">
 <canvas id="view" role="img" aria-label="모기 뒤에서 본 밤의 침실. 거인처럼 큰 사람이 자고 있어요."></canvas>
-<i id="edge" aria-hidden="true"></i>
+<i id="vig" aria-hidden="true"></i><i id="edge" aria-hidden="true"></i>
 <div id="pops" aria-hidden="true"></div>
 <div id="guide" aria-hidden="true"><i></i><b>창문</b></div>
 <i id="ring" aria-hidden="true"></i><i id="knob" aria-hidden="true"></i>
@@ -38,8 +38,13 @@
 </section>
 
 <script src="lib/three.min.js"></script>
+<script src="person.js"></script>
+<script src="bed.js"></script>
+<script src="tex.js"></script>
+<script src="mold.js"></script>
 <script src="flesh.js"></script>
 <script src="sleeper.js"></script>
+<script src="bedding.js"></script>
 <script src="room.js"></script>
 <script src="bug.js"></script>
 <script src="sound.js"></script>
