@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>나는 모기 3D</title>
+<meta name="claude:search" content="모기가 되어 거인처럼 큰 자는 사람 몰래 피를 빨고, 하늘에서 내려오는 손바닥을 피해 창문으로 도망치는 한국어 3D 액션 게임. 찰흙 애니메이션 같은 달밤의 침실이 배경이다. Third-person 3D mosquito game: drink blood from a giant sleeping person and dodge the slaps.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="load">
+<canvas id="view" role="img" aria-label="모기 뒤에서 본 밤의 침실. 거인처럼 큰 사람이 자고 있어요."></canvas>
+<i id="edge" aria-hidden="true"></i>
+<div id="pops" aria-hidden="true"></div>
+<div id="guide" aria-hidden="true"><i></i><b>창문</b></div>
+<i id="ring" aria-hidden="true"></i><i id="knob" aria-hidden="true"></i>
+
+<div id="hud">
+  <p id="night"></p>
+  <div class="bar" id="blood"><span>피</span><i><u id="carry"></u><u id="bank"></u></i><b id="bloodNum"></b></div>
+  <div class="bar" id="wake"><span id="wakeText">쿨쿨</span><i><u id="wakeBar"></u></i></div>
+</div>
+<p id="tip" aria-live="polite"></p>
+<button id="dash" type="button">빨리</button>
+
+<section id="card">
+  <h1 id="cardTitle">나는 모기</h1>
+  <p id="cardText">방을 꾸미고 있어요</p>
+  <ul id="how" hidden>
+    <li class="pc"><b>마우스</b> 보는 쪽으로 날아가요</li>
+    <li class="touch"><b>화면 밀기</b> 그쪽으로 날아가요</li>
+    <li><b>살에 살살 닿기</b> 저절로 앉아서 피를 빨아요</li>
+    <li class="pc"><b>누르고 있기</b> 도망, 빨리 날기. 시끄러워요!</li>
+    <li class="touch"><b>오른쪽 단추</b> 도망, 빨리 날기. 시끄러워요!</li>
+  </ul>
+  <button id="go" type="button" hidden>물러 가기</button>
+</section>
+
+<script src="lib/three.min.js"></script>
+<script src="flesh.js"></script>
+<script src="sleeper.js"></script>
+<script src="room.js"></script>
+<script src="bug.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
